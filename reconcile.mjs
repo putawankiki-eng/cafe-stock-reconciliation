@@ -81,20 +81,72 @@ function normalize(row, unit) {
   return { ...value, amount: integer(row.amount, 1) };
 }
 
-// A transition reads only the preceding layer. A cup can never be reused.
-// A single predecessor chain per distinct balance gives one possible explanation.
+// For one particular cup of dose d, the count at balance b equals the
+// count without that cup at b plus the count without it at b+d.
+// Work from high balances down. Truncating negative closes is harmless:
+// all the terms we read have an equal or larger balance.
+function splitCounts(dose, states, balances, low, high) {
+  const without = new Map();
+  let prepared = 0n;
+  for (let j = balances.length - 1; j >= 0; --j) {
+    const b = balances[j];
+    const yes = without.get(b + dose) ?? 0n;
+    without.set(b, states.get(b).ways - yes);
+    if (low <= b && b <= high) prepared += yes;
+  }
+  return prepared;
+}
+
+// Choose one record that minimizes the larger remaining set. This is a
+// one-step decision, with no assumption about how likely a pour was.
+function nextRecord(unknown, states, balances, low, high, total) {
+  if (total < 2n) return null;
+  let best = total;
+  let next = null;
+  const seen = new Set();
+  for (const { id, dose } of unknown) {
+    if (seen.has(dose)) continue;
+    seen.add(dose);
+    const yes = splitCounts(dose, states, balances, low, high);
+    const no = total - yes;
+    const worst = yes > no ? yes : no;
+    if (worst < best) {
+      next = { id, ifPrepared: String(yes), ifNotPrepared: String(no) };
+      best = worst;
+      if (best * 2n <= total + 1n) break;
+    }
+  }
+  return next;
+}
+
+const sampleLimit = 8;
+
+// Each row is an individually identified cup. Count histories exactly,
+// while retaining only bounded illustrative masks per balance.
 export function attainable(base, unknown, count) {
   integer(base);
   const [low, high] = count;
   check(integer(low) <= integer(high), 'Invalid count interval');
   check(unknown.length <= 64, 'Too many unresolved cups for exact review');
-  const states = new Map([[base, null]]);
-  for (const { id, dose } of unknown) {
+  check(
+    new Set(unknown.map((x) => x.id)).size === unknown.length,
+    'Duplicate unresolved cup ID'
+  );
+  const states = new Map([[base, { ways: 1n, masks: [0n] }]]);
+  for (const [index, { dose }] of unknown.entries()) {
     integer(dose, 1);
+    const bit = 1n << BigInt(index);
+    // Never mutate a snapshot value. A dose may be used at most once.
     for (const [before, prev] of [...states]) {
       const after = before - dose;
-      if (after < 0 || states.has(after)) continue;
-      states.set(after, { id, prev });
+      if (after < 0) continue;
+      const hold = states.get(after);
+      const masks = hold ? hold.masks.slice() : [];
+      for (const m of prev.masks) {
+        if (masks.length === sampleLimit) break;
+        masks.push(m | bit);
+      }
+      states.set(after, { ways: (hold?.ways ?? 0n) + prev.ways, masks });
       check(states.size <= 32768, 'Exact review exceeds the balance limit');
     }
   }
@@ -116,13 +168,36 @@ export function attainable(base, unknown, count) {
             : low === high
               ? 'balanced'
               : 'overlap';
-  const examples = nearest.slice(0, 2).map((balance) => {
-    const prepared = [];
-    for (let link = states.get(balance); link; link = link.prev)
-      prepared.push(link.id);
-    return { balance, prepared: prepared.reverse() };
-  });
-  return { status, expected, variance, balances, gap, examples };
+  const examples = [];
+  // Show one witness per nearest balance before repeating a balance.
+  for (let i = 0; i < sampleLimit; ++i) {
+    const previousLength = examples.length;
+    for (const balance of nearest) {
+      const mask = states.get(balance).masks[i];
+      if (mask === undefined) continue;
+      const prepared = unknown
+        .filter((_, j) => mask & (1n << BigInt(j)))
+        .map((x) => x.id);
+      examples.push({ balance, prepared });
+      if (examples.length === sampleLimit) break;
+    }
+    if (examples.length === sampleLimit || previousLength === examples.length)
+      break;
+  }
+  const byBalance =
+    gap > 0
+      ? []
+      : nearest.map((balance) => ({
+          balance,
+          combinations: String(states.get(balance).ways),
+        }));
+  const total = byBalance.reduce((s, x) => s + BigInt(x.combinations), 0n);
+  const matches = {
+    combinations: String(total),
+    byBalance,
+    nextCheck: nextRecord(unknown, states, balances, low, high, total),
+  };
+  return { status, expected, variance, balances, gap, examples, matches };
 }
 
 export function reconcile(book) {

@@ -1,10 +1,20 @@
 # Café close
 
-**Can two unresolved cups explain a stock discrepancy?** This bilingual English and Thai Knolo pack lets an agent retrieve the rules and a reviewer replay each retrieval. A small deterministic program checks which closing quantities the cups could actually produce.
+**One closing balance can have several explanations. Which ticket should you check first?** A café counts 1,850 mL of oat drink. Depending on the recipe, two unresolved cups can explain that number in either zero or two ways. Use this English/Thai Knolo pack to retrieve seven rules, replay the receipts and check the arithmetic separately.
 
-Open [Cafe-Stock-Demo.html](Cafe-Stock-Demo.html) locally. No server, account or network is needed. Try 1,820 mL, change the preparation status of either cup, then reset. The English and Thai views use the same numbers.
+Download [Cafe-Stock-Demo.html](Cafe-Stock-Demo.html) and open the file locally. No server, account or network is needed. Try these presets in order.
 
-ภาษาไทย · เปิดไฟล์เดโมแล้วเลือกภาษาไทย ลองเปลี่ยนยอดนับและสถานะของแต่ละแก้ว ตัวอย่างทุกตัวสร้างขึ้นเพื่อทดสอบ ห้ามใช้ผลต่างระบุว่าใครทำของหาย
+| Preset | What to look for |
+| --- | --- |
+| Closing count | 1,850 mL is between two reachable balances, 30 mL away on either side. Try 1,820 mL to get one fit. |
+| Same dose | With two 150 mL recipes, either U1 or U2 alone works. One reachable balance, two explanations. |
+| ±30 mL | Both endpoints fit. Reduce tolerance to 29 mL and the gap becomes 1 mL. |
+| Which ticket? | A third uncertain cup U0 would use 500 mL. Checking U0 cannot separate the two fits. Checking U1 can. |
+| Second delivery | Giving the repeated delivery a distinct physical ID adds 1,000 mL. |
+| Cancelled first | Refunding S1 before preparation leaves another 120 mL in stock. |
+| One second earlier | At 01:59:59 the transfer belongs to this shift. At 02:00:00 it belongs to the next. |
+
+ภาษาไทย · เปิดไฟล์เดโมแล้วเลือกภาษาไทย ลองกด “สูตรเท่ากัน” แล้วเปลี่ยนสถานะ U1 เพื่อตัดคำอธิบายที่ขัดกับใบสั่ง ข้อมูลทั้งหมดเป็นข้อมูลสมมติ ห้ามใช้ผลต่างระบุว่าใครทำของหาย
 
 ## The trap
 
@@ -29,14 +39,24 @@ Use Node 22.18 LTS or Node 24.2+ and npm. Only the dependency install needs a ne
 npm ci --ignore-scripts --no-audit --no-fund
 npm run verify
 node demo.mjs
+node demo.mjs --check examples/night.json examples/expected.json
 npm test
 ```
 
 - `npm run verify` checks the image, replays all seven portable receipts, and compares the CLI verify and cite outputs against the committed files.
 - `node demo.mjs` emits [the sample report](examples/expected.json), including its input digest and a citation per decision field. `node demo.mjs /path/to/ledger.json` uses a different single-ingredient ledger. Keep real ledgers and outputs outside this repository.
-- `npm test` builds an image in a new isolated home and compares its bytes with the distributed image. A separate receiver mounts that image by digest, starts the published MCP server over stdio, searches and reads back each rule, exports redacted receipts and verifies their citations. The arithmetic tests independently enumerate all subsets on 500 seeded ledgers. Negative cases include a changed image, swapped rule, edited source and altered query result.
+- `node demo.mjs --check ledger.json report.json` compares the original bytes by digest, recomputes the entire report and checks all citations. Even a changed gap with seven unchanged valid receipts fails this comparison. Keep an independent copy of the original input. Someone who replaces both files can generate a new matching pair.
+- `npm test` builds an image in a new isolated home and compares its bytes with the distributed image. A separate receiver mounts that image by digest, starts the published MCP server over stdio, searches and reads back each rule, exports redacted receipts and verifies their citations. The arithmetic tests independently enumerate all subsets on 500 seeded ledgers. Another [1,200 shifts](test/alternatives.test.mjs) check multiplicities, sampled explanations and the suggested ticket against independent enumeration. Negative cases include a changed image, swapped rule, edited source and altered query result.
 - `npm run build` rebuilds in `.work/rebuild`. `npm run capture` writes fresh receipts in a new directory under `.work`. Query identifiers, timestamps and bundle hashes can change. The pack pin and rule object IDs should match.
 - `npm run viewer` regenerates the standalone viewer after checking the packed rules. The viewer contains a snapshot of the verified citations. Use the CLI for fresh verification.
+
+## Read the next-check recommendation
+
+The [solver](reconcile.mjs) counts distinct sets of individually identified cups, including sets that reach the same balance. `matches.combinations` and each count in `matches.byBalance` are exact decimal strings, since even 64 cups can exceed the safe integer range in JSON. Only balances inside the inclusive count interval contribute. With zero matches the examples describe the nearest misses and `nextCheck` stays null. One fit needs confirmation and is never booked automatically.
+
+For more than one fit, look up `matches.nextCheck.id`. Its `ifPrepared` and `ifNotPrepared` counts partition every matching explanation, including those beyond the sample limit. The recommendation minimizes the larger remaining set after **one** check. Ties follow event time, then ID. There is no probability model or claim that this minimizes the length of a whole investigation.
+
+For a dose d, let N(b) count all explanations ending at balance b. Let U(b) count those that omit one specified cup. Every explanation using it comes from a unique omission at b + d. Thus U(b) = N(b) − U(b + d). Scanning balances from high to low recovers both branches without listing every history. Equal doses share the same split sizes. The receipts cover the retrieved rules. The solver and its independent tests cover the counts and the one-step decision.
 
 ## Replay a single decision
 
@@ -69,7 +89,7 @@ Copy [night.json](examples/night.json) outside the checkout. Use a single SKU an
 - `opening` and inclusive `count: [low, high]` use whole nonnegative mL or g. Use equal bounds for an exact count.
 - The shift includes `start` and excludes `end`. Timestamps must include seconds and a known offset. Only stable event IDs are deduplicated.
 - `delivery` needs packs, size and unit. `in`, `out` and `spill` need amount and unit. All movement quantities are positive. A cup needs product and made (`yes`, `no` or `unknown`). Optional refunded is a boolean. Never book a discarded finished cup again as a spill.
-- Each layer of the calculation applies one unresolved dose at most once. It keeps one witness per nonnegative closing balance and shows at most two nearest examples. It checks the end balance only. It does not model intrashift stockouts, measurement drift, partial pours, mixing of SKUs, or alternate recipe times. Above 64 uncertain cups or 32,768 distinct balances it stops and requests a smaller review.
+- Each layer of the calculation applies one unresolved dose at most once. It counts all nonnegative closing histories exactly and displays up to eight examples, taking one per nearest balance before repeating any balance. It checks the end balance only. It does not model intrashift stockouts, measurement drift, partial pours, mixing of SKUs, or alternate recipe times. Above 64 uncertain cups or 32,768 distinct balances it stops and requests a smaller review.
 - Reconciliation is deterministic. No data is sent to a model or a remote database. Only the seven allowlisted original rule files enter the image. The synthetic ledger never enters the image or the queries.
 
 ## Provenance

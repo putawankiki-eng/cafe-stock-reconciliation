@@ -1,0 +1,24 @@
+{
+  "name": "cafe-stock-reconciliation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Explain a cafe stock variance with a local Knolo image and verified receipts.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {"node": ">=22.18"},
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test",
+    "capture": "node capture.mjs",
+    "viewer": "node viewer.mjs",
+    "demo": "node demo.mjs",
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/core": "6.2.4",
+    "@knolo/mcp": "0.2.4",
+    "@knolo/tools": "0.2.2"
+  }
+}

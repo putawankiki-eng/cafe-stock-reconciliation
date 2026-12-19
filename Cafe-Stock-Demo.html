@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Café close · Counting whole cups</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f31;background:#f5f3ec;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1024px;margin:auto;padding:22px 4% 60px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:16px;border-bottom:1px solid #b9c4bc}.label{color:#4a615c;font-weight:720;letter-spacing:.12em;font-size:12px}strong{font-weight:710}h1{font:500 clamp(32px,5vw,51px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:28px 0 12px}html[lang=th] h1{font:600 clamp(26px,4.7vw,41px)/1.4 system-ui,sans-serif;letter-spacing:0}h2{margin:0 0 12px;font-size:20px}p{margin:8px 0}p.sub{max-width:750px;color:#485852;margin:0 0 24px}.grid{display:grid;grid-template-columns: 1.05fr 1.6fr;gap:18px}.controls,.output{padding:24px;border-radius:18px}.controls{background:#fffefa;border:1px solid #d4d9d0}label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}input,select,button{font:inherit;border:1px solid #a4b0aa;background:white;border-radius:8px;padding:10px;color:inherit;max-width:100%}input,select{display:block;width:100%;margin-top:6px;font-size:16px}button{cursor:pointer;font-size:14px;font-weight:620;padding:8px 13px}button:hover,button:focus-visible{background:#e7f3ed;color:#1b443e}.output{background:#143c3c;color:#fdfbf0;display:flex;flex-direction:column;justify-content:space-between}.output .label{color:#b5dcd5}.big{font-size:clamp(42px,6vw,65px);font-weight:600;letter-spacing:-.045em;line-height:1.25;color:#ffda8c}.output p{font-size:15px}.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:9px;margin-top:12px}.val{border:1px solid #62918d;padding:11px 6px;border-radius:9px;text-align:center}.val b{display:block;font-size:20px}.closest{border:2px solid #ffda8c;padding:10px 5px;color:#ffda8c}.val small{display:block;font-size:12px}.flex{display:flex;flex-wrap:wrap;gap:7px}.box{margin:28px 0}.formula{display:block;background:#e4eae2;padding:14px 18px;border-radius:10px;font-size:16px;font-weight:650}.muted,footer{font-size:14px;color:#495f59}details{border-top:1px solid #c1ccc6}summary{padding:14px 0;font-weight:640;cursor:pointer}details p{max-width:74ch}code{display:block;overflow-wrap:anywhere;color:#405851;font-size:12px;margin:8px 0 20px}footer{border-top:1px solid #bfc7c1;padding-top:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.controls,.output{padding:18px}main{padding-top:16px}.vals{grid-template-columns:repeat(2,1fr)}.label{font-size:11px;letter-spacing:.05em}header button{white-space:nowrap}h1{margin-top:19px}}
+</style></head>
+<body>
+<main>
+<header><strong>CAFÉ CLOSE &nbsp; / &nbsp; <span class="label" id="demo"></span></strong><button id="lang" type="button">ภาษาไทย</button></header>
+<h1 id="title"></h1><p class="sub" id="intro"></p>
+<div class="grid">
+<section class="controls">
+<h2 id="shift"></h2>
+<label><span id="countLabel"></span><input type="number" min="0" max="9999" step="1" inputmode="numeric" id="count" value="1850"></label>
+<label>U1 &nbsp;·&nbsp; 23:59:59 &nbsp;·&nbsp; 120 mL<select id="u1"></select></label>
+<label>U2 &nbsp;·&nbsp; 00:00:00 &nbsp;·&nbsp; 180 mL<select id="u2"></select></label>
+<div class="flex"><button id="recount"></button><button id="reset"></button></div>
+</section>
+<section class="output" aria-live="polite">
+<div><div id="gapLabel" class="label"></div><div class="big" id="gap"></div>
+<h2 id="result"></h2><p id="hint"></p></div>
+<div><div class="label" id="available"></div><div class="vals" id="balances"></div><p id="match"></p></div>
+</section></div>
+<section class="box"><h2 id="math"></h2><div class="formula">1,450 + 1,000 − 120 − 180 − 50 − 100 = 2,000 mL</div><p class="muted" id="trace"></p></section>
+<section class="box"><h2 id="proof"></h2><p class="muted" id="limit"></p><div id="cards"></div></section>
+<footer>Knolo &nbsp; / &nbsp; Apache-2.0 &nbsp; / &nbsp; <span id="footer"></span></footer>
+</main>
+<script>
+'use strict';
+const {cards, input} = {"cards":{"cutoff":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_2647b3c39aff4375aecfaf44","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-590b4f7401bfd446028192c6d888ef1fee59178db3702f5f8b37ad5d2000716c","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Shift cutoff | รอบการนับ\nUse a half-open shift window. Include an event at the opening instant and exclude an event exactly at closing. Compare instants with explicit offsets, even across midnight. Never compare local calendar dates alone. Count stock at closing before the next shift's first movement. If a boundary or event time lacks an offset, request a timestamp before allocating it.\n\nตัวอย่าง รอบสองทุ่มถึงตีสอง ให้รวมรายการตอนสองทุ่มพอดี รายการตอนตีสองพอดีเป็นของรอบถัดไป\n","hit":"sha256-3a65bffcf064edc63875a9f792fc4d3bc9915759ef2a551e5ff4031ed79fda20"},"retry":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_fa9bb577d47d44528bf60105","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-cab1e42a31dba242497d53f46a7bdeaf44fd1bad9fb70f9b36784df0d92c1175","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Duplicate retry | รายการส่งซ้ำ\nIdentify a stock movement by its stable event ID. Collapse identical retries after validating and normalizing the timestamp. Reject conflicting copies with the same ID, even when one would fall outside the window. A sale ID alone cannot identify several independently prepared drinks. Never deduplicate two different event IDs just because times or quantities coincide.\n\nใช้รหัสรายการเคลื่อนไหวแยกแต่ละเหตุการณ์ ถ้ารหัสเดียวกันแต่ยอดต่างกัน ให้ตรวจต้นทางก่อนสรุป\n","hit":"sha256-355e64c276aa26a6e64259fb951a6c577b0416e6e1ec9209775a1d457cb02c5f"},"recipe":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_d5d070de466f4cff8a014734","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-f2a31866b57ea02edd443d31e339bd0de33d042f18426053c5a282270d68d138","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Recipe revision | สูตรตามเวลา\nResolve each prepared item by product, ingredient SKU and the latest recipe effective at its preparation instant. A revision takes effect at its own timestamp. Reject two versions at the same instant. Never backfill an older sale with a future recipe. Record the version and multiply portions by its integer dose. A substitute ingredient needs its own ledger.\n\nเลือกสูตรที่ใช้จริงในเวลาทำเครื่องดื่ม ถ้าเปลี่ยนสูตรระหว่างกะ ให้นับแต่ละแก้วตามเวลาก่อนหรือหลังเปลี่ยน\n","hit":"sha256-b99882932972a6b476e5618c27720cfdca0f1f0c1691149cb34232c34c786656"},"state":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_a974403464164b7e9c887228","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-8de6927b1978766858d6ad69746dea62c364d17ac9e27e95bc54a4b0e0e6b065","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Preparation status | คืนเงินกับการใช้จริง\nA poured drink consumes its ingredients even after a refund. A cancellation before preparation consumes zero. When preparation is unknown, retain a range from zero to the full dose. Count separate measured spills once. Never book a dumped finished drink again as an ingredient spill. Financial state alone cannot resolve a physical movement.\n\nคืนเงินหลังชงยังต้องนับวัตถุดิบ ยกเลิกก่อนชงไม่นับ ถ้ายังไม่รู้ว่าชงหรือยัง ให้แสดงช่วงและขอตรวจหลักฐาน\n","hit":"sha256-f4537c7d28cf0c8e43a3570732a174298aa8718729ffa96831338d91c216f87b"},"unit":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_56c4e5d20a834c48a15e8d21","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-2c8805c4e5d3011839fdf0d42d987eb862929dccafdd4b83ef77605653bd3d4a","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Unit conversion | หน่วยและขนาดบรรจุ\nUse a separate ledger for each ingredient SKU. Express liquid in whole mL and mass in whole g. Multiply a positive whole pack count by the declared base quantity per pack. Signed transfers must state direction. Reject mixed dimensions, fractional base units and unsafe arithmetic. Never convert g to mL by assumption or offset one ingredient's shortage with another's surplus.\n\nคูณจำนวนกล่องด้วยขนาดต่อกล่อง อย่ารวมกรัมกับมิลลิลิตร หรือเอายอดเกินคนละวัตถุดิบมาหักล้างกัน\n","hit":"sha256-b0dc51691c798d0c5bbf36cd36d58512d231bb4e9f9615615a781feaee3704b0"},"range":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_4170c6669923468f8d184c34","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-210b8bf7698c3eb6829d1396390d1dcbcac4eb61f3cab92950090ed1dbe5c7bf","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Variance interval | ช่วงผลต่าง\nExpected closing = opening + deliveries + transfers in - transfers out - measured waste - prepared usage. Lower expected stock assumes every unresolved drink was prepared. Upper expected assumes none. Subtract this interval from the observed count interval, reversing the expected endpoints. An entirely negative difference is a shortfall to review. An entirely positive one is an excess to review. If zero falls inside the interval, check attainable counts for whole cups. The interval is an envelope, not proof that each intermediate quantity is possible. Recount and check unresolved rows before inferring a cause.\n\nถ้าช่วงผลต่างคร่อมศูนย์ อย่าเพิ่งสรุปว่าขาด ตรวจรายการที่ยังไม่ชัดและนับซ้ำ ผลต่างระบุผู้รับผิดชอบไม่ได้\n","hit":"sha256-671b8f3ac2339f6afe070c45c28c5c2b2e83de03b97d556ed0c8686afbfaba6f"},"reach":{"verified":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_f1d8f4d926b946f48a32ca10","byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"citation":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-eda9509adea059bc4aa08a229e2b85d42ded36f4b4cde17b2356ed36f7a3d779","pack":{"byteSha256":"4ce0c88a3ce5536d5f0a23983d2fa4092d2f56a3d0608d87c230969651952cb3","stateRoot":"sha256-87cf8d2a548fd827c09e989c085f33f618e3c3b92492065d83afe212fb514455"}},"source":"# Attainable counts | ยอดที่เกิดขึ้นได้จริง\nUnresolved cups are indivisible. Start with the closing quantity before unresolved usage. For each uncertain cup keep each existing balance and also subtract one recipe dose from each existing balance. Never reuse a cup twice or split a dose. Keep only nonnegative closing quantities. Compare the resulting set to the inclusive count interval. If no quantity fits, report the nearest gap and recheck the count and source rows. A fit is a possible explanation only. Never mark an uncertain cup as prepared automatically. Stop exact analysis if it exceeds a declared resource limit.\n\nExample with a 2,000 mL baseline and two cups of 120 and 180 mL. Only 2,000, 1,880, 1,820 and 1,700 mL are attainable. A count of 1,850 mL lies inside the range but misses by at least 30 mL.\n\nอย่าแบ่งแก้วที่ไม่รู้ว่าชงหรือยังให้พอดีกับยอดขาด ลองยอดที่เป็นไปได้ทีละแก้ว แล้วเทียบกับช่วงความคลาดเคลื่อนของการนับ\n","hit":"sha256-d5ec0ab4c2c46452dc1a74149183c9808ecfd9a1969c974668ada819dd1aea80"}},"input":{"sku":"OAT","unit":"mL","opening":1450,"count":[1850,1850],"start":"2026-04-14T20:00:00+07:00","end":"2026-04-15T02:00:00+07:00","recipes":[{"product":"CLOUD","from":"2026-04-01T00:00:00Z","dose":120},{"product":"CLOUD","from":"2026-04-15T00:00:00+07:00","dose":180}],"events":[{"id":"DEL","at":"2026-04-14T20:00:00+07:00","kind":"delivery","packs":1,"size":1000,"unit":"mL"},{"id":"DEL","at":"2026-04-14T13:00:00Z","kind":"delivery","packs":1,"size":1000,"unit":"mL"},{"id":"S1","at":"2026-04-14T21:00:00+07:00","kind":"cup","product":"CLOUD","made":"yes","refunded":true},{"id":"C1","at":"2026-04-14T22:00:00+07:00","kind":"cup","product":"CLOUD","made":"no"},{"id":"U1","at":"2026-04-14T23:59:59+07:00","kind":"cup","product":"CLOUD","made":"unknown"},{"id":"U2","at":"2026-04-15T00:00:00+07:00","kind":"cup","product":"CLOUD","made":"unknown"},{"id":"S2","at":"2026-04-15T00:00:05+07:00","kind":"cup","product":"CLOUD","made":"yes"},{"id":"W1","at":"2026-04-15T01:00:00+07:00","kind":"spill","amount":50,"unit":"mL"},{"id":"T1","at":"2026-04-15T01:30:00+07:00","kind":"out","amount":100,"unit":"mL"},{"id":"NEXT","at":"2026-04-15T02:00:00+07:00","kind":"in","amount":400,"unit":"mL"}]}};
+function isDeepStrictEqual(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+
+
+function check(ok, reason) {
+  if (!ok) throw new Error(reason);
+}
+function integer(n, min = 0) {
+  check(
+    Number.isSafeInteger(n) && n >= min,
+    'Expected a safe integer >= ' + min
+  );
+  return n;
+}
+function sum(a, b) {
+  return integer(a + b, Number.MIN_SAFE_INTEGER);
+}
+function label(value) {
+  check(
+    typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value),
+    'Invalid ID'
+  );
+  return value;
+}
+function exact(row, keys) {
+  check(
+    row && typeof row === 'object' && !Array.isArray(row),
+    'Expected an object'
+  );
+  const extras = Object.keys(row).filter((k) => !keys.includes(k));
+  check(!extras.length, 'Unexpected field ' + extras.join(', '));
+}
+
+function instant(text) {
+  check(
+    typeof text === 'string' &&
+      /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.test(
+        text
+      ) &&
+      !text.endsWith('-00:00'),
+    'Require seconds and a known UTC offset'
+  );
+  const date = new Date(text.slice(0, 19) + 'Z');
+  check(
+    Number.isFinite(+date) &&
+      date.toISOString().slice(0, 19) === text.slice(0, 19),
+    'Invalid date'
+  );
+  return Date.parse(text);
+}
+
+function normalize(row, unit) {
+  const allowed = ['id', 'at', 'kind'];
+  const value = { id: label(row.id), at: instant(row.at), kind: row.kind };
+  if (row.kind === 'cup') {
+    exact(row, [...allowed, 'product', 'made', 'refunded']);
+    check(
+      ['yes', 'no', 'unknown'].includes(row.made),
+      'Missing preparation status'
+    );
+    check(
+      row.refunded === undefined || typeof row.refunded === 'boolean',
+      'Invalid refund'
+    );
+    return {
+      ...value,
+      product: label(row.product),
+      made: row.made,
+      refunded: row.refunded ?? false,
+    };
+  }
+  check(unit === row.unit, 'Unit mismatch for ' + row.id);
+  if (row.kind === 'delivery') {
+    exact(row, [...allowed, 'packs', 'size', 'unit']);
+    return {
+      ...value,
+      packs: integer(row.packs, 1),
+      size: integer(row.size, 1),
+    };
+  }
+  check(['in', 'out', 'spill'].includes(row.kind), 'Unknown movement');
+  exact(row, [...allowed, 'amount', 'unit']);
+  return { ...value, amount: integer(row.amount, 1) };
+}
+
+// A transition reads only the preceding layer. A cup can never be reused.
+// A single predecessor chain per distinct balance gives one possible explanation.
+function attainable(base, unknown, count) {
+  integer(base);
+  const [low, high] = count;
+  check(integer(low) <= integer(high), 'Invalid count interval');
+  check(unknown.length <= 64, 'Too many unresolved cups for exact review');
+  const states = new Map([[base, null]]);
+  for (const { id, dose } of unknown) {
+    integer(dose, 1);
+    for (const [before, prev] of [...states]) {
+      const after = before - dose;
+      if (after < 0 || states.has(after)) continue;
+      states.set(after, { id, prev });
+      check(states.size <= 32768, 'Exact review exceeds the balance limit');
+    }
+  }
+  const balances = [...states.keys()].sort((a, b) => a - b);
+  const distance = (n) => Math.max(low - n, n - high, 0);
+  const gap = Math.min(...balances.map(distance));
+  const nearest = balances.filter((n) => distance(n) === gap);
+  const expected = [balances[0], base];
+  const variance = [low - base, high - expected[0]];
+  const status =
+    variance[1] < 0
+      ? 'short'
+      : variance[0] > 0
+        ? 'over'
+        : gap > 0
+          ? 'between'
+          : unknown.length
+            ? 'possible'
+            : low === high
+              ? 'balanced'
+              : 'overlap';
+  const examples = nearest.slice(0, 2).map((balance) => {
+    const prepared = [];
+    for (let link = states.get(balance); link; link = link.prev)
+      prepared.push(link.id);
+    return { balance, prepared: prepared.reverse() };
+  });
+  return { status, expected, variance, balances, gap, examples };
+}
+
+function reconcile(book) {
+  exact(book, [
+    'sku',
+    'unit',
+    'opening',
+    'count',
+    'start',
+    'end',
+    'recipes',
+    'events',
+  ]);
+  const { sku, unit, opening, count, recipes, events } = book;
+  label(sku);
+  check(unit === 'g' || unit === 'mL', 'Unsupported unit');
+  check(
+    Array.isArray(count) && count.length === 2,
+    'Expected two count bounds'
+  );
+  check(
+    Array.isArray(events) && Array.isArray(recipes),
+    'Expected event and recipe arrays'
+  );
+  const start = instant(book.start),
+    end = instant(book.end);
+  check(start < end, 'Invalid shift window');
+  const byProduct = new Map();
+  for (const row of recipes) {
+    exact(row, ['product', 'from', 'dose']);
+    const key = label(row.product);
+    const versions = byProduct.get(key) ?? [];
+    const from = instant(row.from);
+    check(!versions.some((v) => v.from === from), 'Duplicate recipe revision');
+    versions.push({ from, dose: integer(row.dose, 1) });
+    byProduct.set(key, versions);
+  }
+  for (const versions of byProduct.values())
+    versions.sort((a, b) => b.from - a.from);
+  const unique = new Map(),
+    retries = [];
+  for (const event of events) {
+    const row = normalize(event, unit);
+    if (unique.has(row.id)) {
+      check(
+        isDeepStrictEqual(row, unique.get(row.id)),
+        'Conflicting event ' + row.id
+      );
+      retries.push(row.id);
+    } else unique.set(row.id, row);
+  }
+  const unknown = [],
+    trace = [],
+    outside = [];
+  let base = integer(opening);
+  const sorted = [...unique.values()].sort(
+    (a, b) => a.at - b.at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+  for (const row of sorted) {
+    const { at, id, kind } = row;
+    if (at < start || at >= end) {
+      outside.push(id);
+      continue;
+    }
+    const detail = { id, kind, at: new Date(at).toISOString() };
+    let delta = 0;
+    if (kind === 'cup') {
+      detail.made = row.made;
+      detail.refunded = row.refunded;
+      if (row.made !== 'no') {
+        const version = byProduct.get(row.product)?.find((v) => v.from <= at);
+        check(version, 'Missing recipe for ' + id);
+        detail.revision = new Date(version.from).toISOString();
+        detail.dose = version.dose;
+        if (row.made === 'unknown') unknown.push({ id, dose: version.dose });
+        else delta = -version.dose;
+      }
+    } else if (kind === 'delivery') delta = integer(row.packs * row.size);
+    else delta = kind === 'in' ? row.amount : -row.amount;
+    base = sum(base, delta);
+    trace.push({ ...detail, delta });
+  }
+  check(base >= 0, 'Known movements imply a negative close. Review inputs.');
+  return {
+    sku,
+    unit,
+    opening,
+    count,
+    base,
+    unknown,
+    retries: retries.sort(),
+    outside,
+    trace,
+    ...attainable(base, unknown, count),
+  };
+}
+
+const el=id=>document.getElementById(id);
+const set=(id,value)=>{el(id).textContent=value};
+let thai=navigator.language.toLowerCase().startsWith('th');
+const tr=(en,th)=>thai?th:en;
+const nf=n=>n.toLocaleString('en-US');
+function render(){
+ const v=el('count').valueAsNumber;
+ el('balances').replaceChildren();set('match','');
+ if(!Number.isInteger(v)||v<0||v>9999){
+   set('gap','—');set('result',tr('Enter a whole number from 0 to 9,999.','กรอกจำนวนเต็มตั้งแต่ 0 ถึง 9,999'));set('hint','');return;
+ }
+ const book=JSON.parse(JSON.stringify(input));
+ book.count=[v,v];
+ for(const e of book.events)if(e.id==='U1'||e.id==='U2')e.made=el(e.id.toLowerCase()).value;
+ const r=reconcile(book);
+ set('gap',nf(r.gap)+' mL');
+ const titles={
+  between:tr('Inside the range, but no whole cups fit.','อยู่ในช่วง แต่ไม่มีจำนวนแก้วที่ให้ยอดนี้'),
+  balanced:tr('The count matches the recorded pours.','ยอดนับตรงกับรายการที่ยืนยันแล้ว'),
+  short:tr('The count is below every possible balance.','ยอดนับต่ำกว่าทุกยอดที่เป็นไปได้'),
+  over:tr('The count exceeds every possible balance.','ยอดนับสูงกว่าทุกยอดที่เป็นไปได้'),
+  possible:tr('One combination fits. Check the cup records.','มียอดที่เป็นไปได้ ตรวจหลักฐานการชงก่อนสรุป')
+ };
+ set('result',titles[r.status]);
+ set('hint',r.gap?tr('Recount the oat drink and check the delivery, transfers and preparation records.','นับนมโอ๊ตซ้ำ แล้วตรวจใบรับของ ยอดโอน และบันทึกการชง'):r.unknown.length?tr('This match alone cannot tell us which cups were prepared.','ยอดที่ตรงกันยังบอกไม่ได้ว่าชงแก้วไหนจริง'):tr('All cup states are resolved in this example.','ในตัวอย่างนี้ยืนยันสถานะครบทุกแก้วแล้ว'));
+ for(const n of r.balances){
+   const card=document.createElement('div');card.className='val';
+   const near=Math.abs(n-v)===r.gap;
+   if(near)card.classList.add('closest');
+   const val=document.createElement('b');val.textContent=nf(n);
+   const tag=document.createElement('small');
+   tag.textContent=n===v?tr('Match','ตรงยอด'):near?tr('Nearest','ใกล้สุด'):tr('Possible','เป็นไปได้');
+   card.append(val,tag);el('balances').append(card);
+ }
+ if(r.unknown.length)set('match',tr('Possible pours','แก้วที่อาจชง')+' · '+r.examples.map(ex=>nf(ex.balance)+' → '+(ex.prepared.join(' + ')||tr('none','ไม่มี'))).join(' / '));
+}
+function translate(){
+ document.documentElement.lang=thai?'th':'en';
+ set('lang',tr('ภาษาไทย','English'));
+ set('demo',tr('SYNTHETIC EXAMPLE','ข้อมูลสมมติ'));
+ set('title',tr('Can two cups explain the gap?','สองแก้วนี้อธิบายยอดที่ต่างกันได้ไหม'));
+ set('intro',tr('The oat drink recipe changed at midnight. Two cups have no preparation record. Test the counted volume against whole cups made with the recipe in force at each pour.','สูตรนมโอ๊ตเปลี่ยนตอนเที่ยงคืน มีสองแก้วที่ไม่ทราบว่าชงหรือยัง ลองเปลี่ยนยอดนับหรือสถานะการชงเพื่อเทียบกับปริมาณที่เป็นไปได้จริง'));
+ set('shift',tr('Night shift · 20:00–02:00','กะกลางคืน · 20:00–02:00'));
+ set('countLabel',tr('Counted at closing (mL)','ปริมาณที่นับได้ตอนปิดกะ (มล.)'));
+ set('gapLabel',tr('SMALLEST UNEXPLAINED DIFFERENCE','ส่วนต่างน้อยที่สุดที่ยังอธิบายไม่ได้'));
+ set('available',tr('POSSIBLE CLOSING VOLUMES · mL','ปริมาณที่เป็นไปได้หลังปิดกะ · มล.'));
+ set('recount',tr('Try 1,820 mL','ลอง 1,820 มล.'));set('reset',tr('Reset','เริ่มใหม่'));
+ for(const id of ['u1','u2']){
+   const old=el(id).value||'unknown';el(id).replaceChildren();
+   for(const [k,v] of [['unknown',tr('Unknown','ยังไม่ทราบ')],['yes',tr('Prepared','ชงแล้ว')],['no',tr('Never prepared','ไม่ได้ชง')]])el(id).add(new Option(v,k));
+   el(id).value=old;
+ }
+ set('math',tr('Before U1 and U2','ยอดก่อนพิจารณา U1 และ U2'));
+ set('trace',tr('Opening stock plus one delivery, less two confirmed pours, a spill and an outbound transfer. A refunded pour still counts. The repeated delivery, cancelled cup and next shift’s transfer are excluded.','ยอดยกมาบวกของเข้า หักสองแก้วที่ชงจริง ของหก และยอดโอนออก แก้วที่คืนเงินหลังชงยังนับอยู่ ตัดรายการรับซ้ำ แก้วที่ยกเลิกก่อนชง และยอดโอนของกะถัดไปออก'));
+ set('proof',tr('Seven rules with replayable receipts','กฎ 7 ข้อพร้อมหลักฐานตรวจย้อนกลับ'));
+ set('limit',tr('Each rule was checked against the pinned image when this file was generated. Run npm run verify in the project to replay the queries. Receipts cover retrieval. They cannot verify a physical count.','ตรวจที่มาของกฎทุกข้อก่อนสร้างไฟล์นี้แล้ว รัน npm run verify ในโครงการเพื่อตรวจซ้ำ หลักฐานยืนยันการค้นกฎ ส่วนยอดนับที่ร้านต้องตรวจหน้างาน'));
+ set('footer',tr('Works offline · AI-generated example','ใช้งานออฟไลน์ · ตัวอย่างที่สร้างโดย AI'));
+ el('cards').replaceChildren();
+ for(const [id,proof] of Object.entries(cards)){
+   const d=document.createElement('details'),title=document.createElement('summary');
+   const lines=proof.source.trim().split('\n');
+   title.textContent=lines[0].slice(2).split(' | ')[thai?1:0];d.append(title);
+   for(const text of lines.slice(1).filter(Boolean)){
+     const p=document.createElement('p');p.textContent=text;d.append(p);
+   }
+   const code=document.createElement('code');code.textContent=proof.verified.receiptId+' · '+proof.citation.bundleSha256;
+   d.append(code);el('cards').append(d);
+ }
+ render();
+}
+el('lang').onclick=()=>{thai=!thai;translate()};
+el('reset').onclick=()=>{el('count').value=1850;el('u1').value=el('u2').value='unknown';render()};
+el('recount').onclick=()=>{el('count').value=1820;render()};
+for(const id of ['count','u1','u2'])el(id).oninput=render;
+translate();
+</script></body></html>

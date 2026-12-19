@@ -1,0 +1,179 @@
+{
+  "inputSha256": "69bc817aa0efdc3081f39d2b8db32cdf751b9735d4f83c2590bb50a71e67e28e",
+  "result": {
+    "sku": "OAT",
+    "unit": "mL",
+    "opening": 1450,
+    "count": [
+      1850,
+      1850
+    ],
+    "base": 2000,
+    "unknown": [
+      {
+        "id": "U1",
+        "dose": 120
+      },
+      {
+        "id": "U2",
+        "dose": 180
+      }
+    ],
+    "retries": [
+      "DEL"
+    ],
+    "outside": [
+      "NEXT"
+    ],
+    "trace": [
+      {
+        "id": "DEL",
+        "kind": "delivery",
+        "at": "2026-04-14T13:00:00.000Z",
+        "delta": 1000
+      },
+      {
+        "id": "S1",
+        "kind": "cup",
+        "at": "2026-04-14T14:00:00.000Z",
+        "made": "yes",
+        "refunded": true,
+        "revision": "2026-04-01T00:00:00.000Z",
+        "dose": 120,
+        "delta": -120
+      },
+      {
+        "id": "C1",
+        "kind": "cup",
+        "at": "2026-04-14T15:00:00.000Z",
+        "made": "no",
+        "refunded": false,
+        "delta": 0
+      },
+      {
+        "id": "U1",
+        "kind": "cup",
+        "at": "2026-04-14T16:59:59.000Z",
+        "made": "unknown",
+        "refunded": false,
+        "revision": "2026-04-01T00:00:00.000Z",
+        "dose": 120,
+        "delta": 0
+      },
+      {
+        "id": "U2",
+        "kind": "cup",
+        "at": "2026-04-14T17:00:00.000Z",
+        "made": "unknown",
+        "refunded": false,
+        "revision": "2026-04-14T17:00:00.000Z",
+        "dose": 180,
+        "delta": 0
+      },
+      {
+        "id": "S2",
+        "kind": "cup",
+        "at": "2026-04-14T17:00:05.000Z",
+        "made": "yes",
+        "refunded": false,
+        "revision": "2026-04-14T17:00:00.000Z",
+        "dose": 180,
+        "delta": -180
+      },
+      {
+        "id": "W1",
+        "kind": "spill",
+        "at": "2026-04-14T18:00:00.000Z",
+        "delta": -50
+      },
+      {
+        "id": "T1",
+        "kind": "out",
+        "at": "2026-04-14T18:30:00.000Z",
+        "delta": -100
+      }
+    ],
+    "status": "between",
+    "expected": [
+      1700,
+      2000
+    ],
+    "variance": [
+      -150,
+      150
+    ],
+    "balances": [
+      1700,
+      1820,
+      1880,
+      2000
+    ],
+    "gap": 30,
+    "examples": [
+      {
+        "balance": 1820,
+        "prepared": [
+          "U2"
+        ]
+      },
+      {
+        "balance": 1880,
+        "prepared": [
+          "U1"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "field": "outside",
+      "rule": "cutoff",
+      "receipt": "qr_2647b3c39aff4375aecfaf44",
+      "objectId": "sha256-3a65bffcf064edc63875a9f792fc4d3bc9915759ef2a551e5ff4031ed79fda20",
+      "bundleSha256": "sha256-590b4f7401bfd446028192c6d888ef1fee59178db3702f5f8b37ad5d2000716c"
+    },
+    {
+      "field": "retries",
+      "rule": "retry",
+      "receipt": "qr_fa9bb577d47d44528bf60105",
+      "objectId": "sha256-355e64c276aa26a6e64259fb951a6c577b0416e6e1ec9209775a1d457cb02c5f",
+      "bundleSha256": "sha256-cab1e42a31dba242497d53f46a7bdeaf44fd1bad9fb70f9b36784df0d92c1175"
+    },
+    {
+      "field": "trace",
+      "rule": "recipe",
+      "receipt": "qr_d5d070de466f4cff8a014734",
+      "objectId": "sha256-b99882932972a6b476e5618c27720cfdca0f1f0c1691149cb34232c34c786656",
+      "bundleSha256": "sha256-f2a31866b57ea02edd443d31e339bd0de33d042f18426053c5a282270d68d138"
+    },
+    {
+      "field": "unknown",
+      "rule": "state",
+      "receipt": "qr_a974403464164b7e9c887228",
+      "objectId": "sha256-f4537c7d28cf0c8e43a3570732a174298aa8718729ffa96831338d91c216f87b",
+      "bundleSha256": "sha256-8de6927b1978766858d6ad69746dea62c364d17ac9e27e95bc54a4b0e0e6b065"
+    },
+    {
+      "field": "base",
+      "rule": "unit",
+      "receipt": "qr_56c4e5d20a834c48a15e8d21",
+      "objectId": "sha256-b0dc51691c798d0c5bbf36cd36d58512d231bb4e9f9615615a781feaee3704b0",
+      "bundleSha256": "sha256-2c8805c4e5d3011839fdf0d42d987eb862929dccafdd4b83ef77605653bd3d4a"
+    },
+    {
+      "field": "variance",
+      "rule": "range",
+      "receipt": "qr_4170c6669923468f8d184c34",
+      "objectId": "sha256-671b8f3ac2339f6afe070c45c28c5c2b2e83de03b97d556ed0c8686afbfaba6f",
+      "bundleSha256": "sha256-210b8bf7698c3eb6829d1396390d1dcbcac4eb61f3cab92950090ed1dbe5c7bf"
+    },
+    {
+      "field": "balances",
+      "rule": "reach",
+      "receipt": "qr_f1d8f4d926b946f48a32ca10",
+      "objectId": "sha256-d5ec0ab4c2c46452dc1a74149183c9808ecfd9a1969c974668ada819dd1aea80",
+      "bundleSha256": "sha256-eda9509adea059bc4aa08a229e2b85d42ded36f4b4cde17b2356ed36f7a3d779"
+    }
+  ],
+  "scope": "Receipts verify rule retrieval. Recompute the arithmetic from the ledger. No cause is inferred."
+}

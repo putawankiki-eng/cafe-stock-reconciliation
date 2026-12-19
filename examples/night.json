@@ -1,0 +1,87 @@
+{
+  "sku": "OAT",
+  "unit": "mL",
+  "opening": 1450,
+  "count": [1850, 1850],
+  "start": "2026-04-14T20:00:00+07:00",
+  "end": "2026-04-15T02:00:00+07:00",
+  "recipes": [
+    { "product": "CLOUD", "from": "2026-04-01T00:00:00Z", "dose": 120 },
+    { "product": "CLOUD", "from": "2026-04-15T00:00:00+07:00", "dose": 180 }
+  ],
+  "events": [
+    {
+      "id": "DEL",
+      "at": "2026-04-14T20:00:00+07:00",
+      "kind": "delivery",
+      "packs": 1,
+      "size": 1000,
+      "unit": "mL"
+    },
+    {
+      "id": "DEL",
+      "at": "2026-04-14T13:00:00Z",
+      "kind": "delivery",
+      "packs": 1,
+      "size": 1000,
+      "unit": "mL"
+    },
+    {
+      "id": "S1",
+      "at": "2026-04-14T21:00:00+07:00",
+      "kind": "cup",
+      "product": "CLOUD",
+      "made": "yes",
+      "refunded": true
+    },
+    {
+      "id": "C1",
+      "at": "2026-04-14T22:00:00+07:00",
+      "kind": "cup",
+      "product": "CLOUD",
+      "made": "no"
+    },
+    {
+      "id": "U1",
+      "at": "2026-04-14T23:59:59+07:00",
+      "kind": "cup",
+      "product": "CLOUD",
+      "made": "unknown"
+    },
+    {
+      "id": "U2",
+      "at": "2026-04-15T00:00:00+07:00",
+      "kind": "cup",
+      "product": "CLOUD",
+      "made": "unknown"
+    },
+    {
+      "id": "S2",
+      "at": "2026-04-15T00:00:05+07:00",
+      "kind": "cup",
+      "product": "CLOUD",
+      "made": "yes"
+    },
+    {
+      "id": "W1",
+      "at": "2026-04-15T01:00:00+07:00",
+      "kind": "spill",
+      "amount": 50,
+      "unit": "mL"
+    },
+    {
+      "id": "T1",
+      "at": "2026-04-15T01:30:00+07:00",
+      "kind": "out",
+      "amount": 100,
+      "unit": "mL"
+    },
+    {
+      "id": "NEXT",
+      "at": "2026-04-15T02:00:00+07:00",
+      "kind": "in",
+      "amount": 400,
+      "unit": "mL"
+    }
+  ]
+}
